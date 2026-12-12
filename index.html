@@ -711,7 +711,7 @@ var Swiper=function(){"use strict";function e(e=""){return e.trim().split(" ").f
         for (let i = 0; i < v.items.length; i++) {
           if (!auto || !c.alive()) return;
           sel(i);
-          if (!(await c.wait(2700))) return;
+          if (!(await c.wait(2000))) return;
         }
       },
     };
