@@ -169,14 +169,14 @@ a { color: inherit; }
 .sheet.is-open + .scrim, .scrim.is-open { opacity: 1; pointer-events: auto; }
 .sheet-grab { width: 32px; height: 4px; margin: 6px auto 12px; border-radius: 2px; background: var(--md-sys-color-outline); }
 .sheet h3 { margin: 0 4px 10px; font: 650 18px/1.2 var(--font); }
-.sheet ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.sheet li button { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px; border: 0; border-radius: 16px; background: transparent; text-align: left; cursor: pointer; }
-.sheet li button.is-here { background: var(--cc); color: var(--onc); }
-.sheet .s-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--cc); color: var(--onc); font-size: 20px; }
-.sheet .s-lbl { flex: 1; font: 600 15px/1.2 var(--font); }
-.sheet .s-lbl small { display: block; margin-top: 2px; color: var(--on-2); font: 400 12.5px/1.2 var(--font); }
-.sheet .s-done { color: var(--c); font-size: 20px; opacity: 0; }
-.sheet .is-seen .s-done { opacity: 1; }
+.chap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.chap-list button { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px; border: 0; border-radius: 16px; background: transparent; text-align: left; cursor: pointer; }
+.chap-list button.is-here { background: var(--cc); color: var(--onc); }
+.chap-list .s-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--cc); color: var(--onc); font-size: 20px; }
+.chap-list .s-lbl { flex: 1; font: 600 15px/1.2 var(--font); }
+.chap-list .s-lbl small { display: block; margin-top: 2px; color: var(--on-2); font: 400 12.5px/1.2 var(--font); }
+.chap-list .s-done { color: var(--c); font-size: 20px; opacity: 0; }
+.chap-list .is-seen .s-done { opacity: 1; }
 
 .hap { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 4px 0; padding: 12px 14px; border-radius: 16px; background: var(--sc); font: 600 15px/1.2 var(--font); }
 .hap small { display: block; margin-top: 2px; color: var(--on-2); font: 400 12.5px/1.3 var(--font); }
@@ -447,23 +447,145 @@ a { color: inherit; }
 .cta { display: grid; gap: 8px; }
 .cta .btn { width: 100%; }
 
-/* wider screens: keep the phone column for now, centred */
+/* ----------------------------------------------------------------- tablets and desktops
+   Portrait tablets: the phone layout, larger and centred. Landscape screens from 900px: wide cards with the text
+   on the left and the animation on the right, neighbours peeking at the sides. From 1200px: a chapter sidebar.
+   The intro splits into text and a large cassette from 1024px. */
+.j-side { display: none; }
 @media (min-width: 700px) {
   .hero { align-items: center; text-align: center; }
-  .hero > * { max-width: 560px; }
+  .hero > * { max-width: 600px; }
   .badge, .tagline { align-self: center; }
-  .tape { margin: 6px auto 2px; }
+  .tape { width: 280px; max-width: 60vw; margin: 6px auto 2px; }
   .hero .sub, .hero .lead { margin-left: auto; margin-right: auto; }
-  .j-top, .j-nav { width: 100%; max-width: 520px; margin: 0 auto; }
+  .hero h1 { font-size: clamp(72px, 11vw, 104px); }
+  .hero .lead { font-size: 17px; }
+  .j-top, .j-nav { width: 100%; max-width: 600px; margin: 0 auto; }
+  .swiper-slide { max-width: 560px; }
   .end { justify-items: center; text-align: center; }
-  .end > * { max-width: 560px; }
+  .end > * { max-width: 620px; }
 }
+@media (min-width: 700px) and (min-height: 900px) {
+  .card { padding: 26px 28px 20px; gap: 14px; }
+  .card h2 { font-size: 32px; }
+  .card .lead { font-size: 16.5px; }
+  .pts li { font-size: 15px; }
+}
+
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-areas: "badge tape" "title tape" "sub tape" "lead tape" "tag tape";
+    align-content: center; align-items: start; justify-items: start; column-gap: clamp(32px, 5vw, 96px); row-gap: 16px; text-align: left;
+    padding: 64px max(56px, calc((100vw - 1240px) / 2)) 128px; }
+  .hero > * { max-width: none; }
+  .hero .badge { grid-area: badge; align-self: end; }
+  .hero .tape { grid-area: tape; align-self: center; justify-self: center; width: min(470px, 100%); max-width: none; margin: 0; }
+  .hero h1 { grid-area: title; font-size: clamp(84px, 8.6vw, 136px); }
+  .hero .sub { grid-area: sub; margin: 0; max-width: 22ch; font-size: clamp(26px, 2.3vw, 34px); }
+  .hero .lead { grid-area: lead; margin: 0; max-width: 46ch; font-size: 18px; }
+  .hero .tagline { grid-area: tag; align-self: start; padding: 10px 20px; font-size: 17px; }
+  .hero-shape.s1 { width: 600px; height: 600px; right: -170px; top: -190px; }
+  .hero-shape.s2 { width: 400px; height: 400px; left: -150px; bottom: -90px; }
+  .hero-shape.s3 { width: 150px; height: 150px; right: 44%; bottom: 110px; }
+  .theme-btn { top: 22px; right: 28px; }
+  .cue-btn { min-height: 56px; padding: 0 28px; font-size: 17px; }
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .j-top, .j-nav { max-width: 1040px; padding-left: 28px; padding-right: 28px; }
+  .j-nav { max-width: 640px; }
+  .swiper-slide { width: min(1040px, calc(100% - 150px)); max-width: none; }
+  .swiper-slide:not(.swiper-slide-active) { cursor: pointer; }
+  .card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: minmax(0, 1fr) auto auto auto auto auto minmax(0, 1fr) auto;
+    column-gap: clamp(28px, 4vw, 60px); row-gap: 14px; align-content: stretch; padding: clamp(24px, 3.4vh, 40px) clamp(28px, 3.4vw, 48px); border-radius: 36px; }
+  /* rows: space, head, title, lead, points, toggle, space, hint; both columns sit centred */
+  .card-head { grid-area: 2 / 1; }
+  .card h2 { grid-area: 3 / 1; font-size: clamp(30px, 2.7vw, 42px); }
+  .card .lead { grid-area: 4 / 1; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.5; }
+  .stage { display: contents; }
+  .stage > .vis { grid-column: 2; grid-row: 1 / 8; align-self: center; width: 100%; }
+  .stage > .pts { grid-column: 1; grid-row: 5; align-self: start; margin-top: 10px; gap: 14px; }
+  .stage > .toggle { grid-column: 1; grid-row: 6; margin-top: 6px; }
+  .hint { grid-column: 2; grid-row: 8; }
+  .pts li { font-size: 15.5px; line-height: 1.45; }
+  /* the visuals get the room of the right-hand column */
+  .cyc { max-width: 460px; }
+  .plot { max-width: 470px; justify-self: center; }
+  .rings-svg { max-width: 400px; }
+  .stair .bar { width: 48px; height: calc(var(--h) * 1.3); }
+  .tiles .tile { min-height: 100px; }
+  .chips > span { min-height: 86px; font-size: 15px; }
+  .flips .flip { height: 158px; }
+  .flips .f-back { font-size: 14px; }
+  .letters .flip { height: 118px; }
+  .stmt p { font-size: clamp(18px, 1.5vw, 21px); }
+  .panel { font-size: 15px; }
+  .cyc-node { font-size: 13.5px; }
+  .pan span { font-size: 13.5px; }
+  .pl { font-size: 14px; } .pl.is-us { font-size: 15.5px; }
+  .plot .al { font-size: 12px; }
+  .step b { font-size: 16px; } .step .s-d > span { font-size: 14.5px; }
+  .evi li { font-size: 15px; }
+  .rung b { font-size: 15.5px; } .rung small { font-size: 13px; }
+  .grow li { height: 34px; } .grow li span { font-size: 14px; }
+  .rlist li { font-size: 15px; }
+  .trips li { font-size: 15.5px; }
+  .ask li { font-size: 15px; }
+  .stair .price { font-size: 15.5px; } .stair .name { font-size: 13.5px; }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) and (max-height: 760px) {
+  .card { row-gap: 10px; }
+  .cyc { max-width: 380px; }
+  .plot { max-width: 400px; }
+  .stair .bar { height: var(--h); }
+  .flips .flip { height: 138px; }
+  .letters .flip { height: 104px; }
+}
+
+@media (min-width: 1200px) and (min-aspect-ratio: 5/4) {
+  .journey { display: grid; grid-template-columns: 290px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .j-side { grid-column: 1; grid-row: 1 / -1; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: auto;
+    padding: 22px 8px 20px 20px; border-right: 1px solid var(--line); }
+  .j-side h3 { margin: 6px 12px 10px; color: var(--on-2); font: 700 12px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; }
+  .j-side .chap-list button { min-height: 46px; }
+  .j-side .side-pdf { margin: auto 8px 0; }
+  .j-top { grid-column: 2; grid-row: 1; max-width: none; }
+  .swiper { grid-column: 2; grid-row: 2; width: 100%; }
+  .j-nav { grid-column: 2; grid-row: 3; }
+  .chap-btn { pointer-events: none; }
+  .chap-btn .ic.more { display: none; }
+}
+@media (min-width: 1200px) and (min-aspect-ratio: 5/4) and (max-height: 840px) {
+  .j-side { padding-top: 14px; }
+  .j-side .chap-list { gap: 2px; }
+  .j-side .chap-list button { min-height: 38px; padding: 3px 10px; }
+  .j-side .chap-list .s-lbl small { display: none; }
+  .j-side .chap-list .s-ic { width: 30px; height: 30px; font-size: 17px; }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .swiper-slide:not(.swiper-slide-active) .card { opacity: .38; }
+}
+@media (min-width: 1600px) and (min-aspect-ratio: 5/4) {
+  .swiper-slide { width: min(1240px, calc(100% - 180px)); }
+  .card h2 { font-size: 46px; }
+  .card .lead { font-size: 19px; }
+  .pts li { font-size: 16.5px; }
+  .cyc { max-width: 540px; }
+  .plot { max-width: 540px; }
+  .rings-svg { max-width: 460px; }
+  .tiles .tile { min-height: 118px; }
+  .flips .flip { height: 176px; }
+  .letters .flip { height: 136px; }
+  .stair .bar { width: 56px; height: calc(var(--h) * 1.55); }
+  .pan span, .panel, .evi li, .rlist li, .ask li { font-size: 16px; }
+  .stmt p { font-size: 23px; }
+}
+
 @media (max-height: 780px) {
   .burst { width: 124px; height: 124px; }
   .burst b { font-size: 36px; }
   .ask li { padding: 6px 12px; }
 }
-@media (max-height: 700px) {
+@media (max-height: 700px) and (max-width: 899px) {
   .card { gap: 8px; padding: 14px 16px 12px; }
   .card h2 { font-size: 22px; }
   .card .lead { font-size: 14px; }
@@ -1351,7 +1473,7 @@ var Swiper=function(){"use strict";function e(e=""){return e.trim().split(" ").f
     if (i === cards.length - 1) { nextSmall.textContent = 'Done'; nextLbl.textContent = 'Start over'; }
     else { nextSmall.textContent = 'Next'; nextLbl.textContent = cards[i + 1].cd.title; }
     if (journeyIn) history.replaceState(null, '', '#' + (i + 1));
-    sheetRows.forEach(r => { r.btn.classList.toggle('is-here', r.id === ch.id); r.li.classList.toggle('is-seen', seen.has(r.id)); });
+    [...sheetRows, ...sideRows].forEach(r => { r.btn.classList.toggle('is-here', r.id === ch.id); r.li.classList.toggle('is-seen', seen.has(r.id)); });
   }
   function restart() {
     stopActive();
@@ -1360,16 +1482,21 @@ var Swiper=function(){"use strict";function e(e=""){return e.trim().split(" ").f
     if (sw.activeIndex === 0) activate(0);
   }
 
-  // chapter sheet
-  const sheetRows = S.chapters.filter(c => nIn[c.id]).map(c => {
+  // chapters: a sheet on phones and tablets, a sidebar beside the cards on wide screens
+  const chapterRows = inSheet => S.chapters.filter(c => nIn[c.id]).map(c => {
     const first = S.cards.findIndex(x => x.chapter === c.id);
-    const btn = h('button', { type: 'button', onclick: () => { openSheet(false); sw.slideTo(first, RM ? 0 : 500); } },
+    const btn = h('button', { type: 'button', onclick: () => { if (inSheet) openSheet(false); buzz('tick'); sw.slideTo(first, RM ? 0 : 500); } },
       h('span', { class: 's-ic' }, icon(c.icon)), h('span', { class: 's-lbl' }, c.label, h('small', null, S.cards[first].title + (nIn[c.id] > 1 ? ` · ${nIn[c.id]} cards` : ''))), h('span', { class: 's-done' }, icon('check')));
     paint(btn, c.color);
     const li = h('li', null, btn);
     paint(li, c.color);
     return { id: c.id, btn, li };
   });
+  const sheetRows = chapterRows(true), sideRows = chapterRows(false);
+  const side = h('aside', { class: 'j-side', 'aria-label': 'Chapters' },
+    h('h3', null, 'Chapters'), h('ol', { class: 'chap-list' }, ...sideRows.map(r => r.li)),
+    h('a', { class: 'btn tonal side-pdf', href: S.pdf_href, download: S.pdf }, icon('download'), 'One-pager (PDF)'));
+  journey.insertBefore(side, journey.querySelector('.j-top'));
   const hapSwitch = h('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(hapticsOn), 'aria-label': 'Haptic feedback',
     onclick: () => {
       hapticsOn = !hapticsOn;
@@ -1379,7 +1506,7 @@ var Swiper=function(){"use strict";function e(e=""){return e.trim().split(" ").f
     } });
   const hapRow = hapticsAvailable && h('div', { class: 'hap' }, h('span', null, 'Haptic feedback', h('small', null, 'A light tap on swipes, taps and key moments')), hapSwitch);
   const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Chapters', tabindex: '-1' },
-    h('div', { class: 'sheet-grab' }), h('h3', null, 'Chapters'), h('ol', null, ...sheetRows.map(r => r.li)), hapRow);
+    h('div', { class: 'sheet-grab' }), h('h3', null, 'Chapters'), h('ol', { class: 'chap-list' }, ...sheetRows.map(r => r.li)), hapRow);
   const scrim = h('div', { class: 'scrim', onclick: () => openSheet(false) });
   let lastFocus = null;
   function openSheet(on) {
@@ -1405,7 +1532,7 @@ var Swiper=function(){"use strict";function e(e=""){return e.trim().split(" ").f
   // ------------------------------------------------------------------ Swiper
   const start = Math.min(cards.length - 1, Math.max(0, (parseInt((location.hash.match(/^#(\d+)$/) || [])[1], 10) || 1) - 1));
   sw = new Swiper(swEl, {
-    slidesPerView: 'auto', centeredSlides: true, spaceBetween: 8, speed: RM ? 0 : 420, initialSlide: start,
+    slidesPerView: 'auto', centeredSlides: true, spaceBetween: 8, slideToClickedSlide: true, speed: RM ? 0 : 420, initialSlide: start,
     grabCursor: true, threshold: 6, resistanceRatio: 0.55, touchAngle: 40,
     keyboard: { enabled: true, onlyInViewport: true }, mousewheel: { forceToAxis: true, thresholdDelta: 24 },
     a11y: { enabled: true, prevSlideMessage: 'Previous card', nextSlideMessage: 'Next card', slideRole: 'group' },
