@@ -74,7 +74,12 @@ a { color: inherit; }
 .hero { position: relative; min-height: 100vh; min-height: 100svh; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center;
   gap: 14px; padding: calc(28px + env(safe-area-inset-top)) 24px calc(96px + env(safe-area-inset-bottom)); overflow: hidden; isolation: isolate; }
 .hero-shape { position: absolute; z-index: -1; pointer-events: none; }
-.hero-shape .spin { position: absolute; inset: 0; background: var(--sh); opacity: var(--op); }
+.hero-shape .spin { position: absolute; inset: 0; background: var(--sh); opacity: var(--op); animation: spin var(--t) linear infinite var(--d, normal); }
+.hero-shape.s1 .spin { --t: 46s; } .hero-shape.s2 .spin { --t: 64s; --d: reverse; } .hero-shape.s3 .spin { --t: 30s; }
+.cue-btn .ic { animation: nudge 1.4s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(5px); } }
+.hero.is-off .spin, .hero.is-off .cue-btn .ic { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .hero-shape .spin, .cue-btn .ic { animation: none; } }
 .hero-shape.s1 { width: 340px; height: 340px; right: -120px; top: -80px; --sh: var(--pc); --op: .75; }
 .hero-shape.s2 { width: 230px; height: 230px; left: -100px; bottom: 40px; --sh: var(--km-gtm-container); --op: .7; }
 .hero-shape.s3 { width: 90px; height: 90px; right: 28px; bottom: 150px; --sh: var(--km-cvp-container); --op: .85; }
@@ -127,6 +132,9 @@ a { color: inherit; }
   transition: transform .45s var(--ease), opacity .45s var(--ease), background .6s var(--ease); }
 .card::-webkit-scrollbar { display: none; }
 .swiper-slide:not(.swiper-slide-active) .card { transform: scale(.94); opacity: .55; }
+.card { content-visibility: auto; contain-intrinsic-size: auto 320px auto 600px; }
+.is-lite .card { transition: none; }
+.swiper-slide-prev .card, .swiper-slide-active .card, .swiper-slide-next .card { will-change: transform, opacity; content-visibility: visible; }
 .card-head { display: flex; align-items: center; gap: 8px; }
 .kicker { display: inline-flex; align-items: center; gap: 6px; color: var(--c); font: 700 12px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; }
 .kicker .ic { font-size: 16px; }
@@ -562,7 +570,10 @@ a { color: inherit; }
   .j-side .chap-list .s-ic { width: 30px; height: 30px; font-size: 17px; }
 }
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
-  .swiper-slide:not(.swiper-slide-active) .card { opacity: .38; }
+  /* cheaper to composite (Chrome often composites in software on desktops): no rounded clip, no shadow, and the
+     neighbours only fade (scaling them meant resampling two large layers every frame) */
+  .card { overflow: visible; box-shadow: none; border: 1px solid var(--line); }
+  .swiper-slide:not(.swiper-slide-active) .card { transform: none; opacity: .38; }
 }
 @media (min-width: 1600px) and (min-aspect-ratio: 5/4) {
   .swiper-slide { width: min(1240px, calc(100% - 180px)); }
@@ -1448,7 +1459,7 @@ var Swiper=function(){"use strict";function e(e=""){return e.trim().split(" ").f
     reveal(card.rv, stg(0.06));
     if (card.hint) anim(card.hint, { opacity: [0, 1], y: [10, 0] }, { duration: 0.4, delay: 1.2 });
     // the points come one after another once the visual has played, then any "more" toggle
-    Promise.resolve(card.vis.play(ctx)).catch(() => {}).then(async () => {
+    new Promise(r => requestAnimationFrame(r)).then(() => ctx.alive() && card.vis.play(ctx)).catch(() => {}).then(async () => {
       for (const [k, li] of card.pli.entries()) {
         if (!(await ctx.wait(k ? 900 : 400))) return;
         anim(li, { opacity: [0, 1], y: [12, 0] }, spring(0.3, 0.6));
@@ -1462,7 +1473,7 @@ var Swiper=function(){"use strict";function e(e=""){return e.trim().split(" ").f
   }
   function update() {
     const i = sw.activeIndex, card = cards[i], ch = card.ch;
-    paint(journey, ch.color);
+    paint(chapBtn, ch.color);
     chipIc.replaceChildren(icon(ch.icon));
     chipLbl.textContent = ch.label;
     count.textContent = `${i + 1} / ${cards.length}`;
@@ -1541,12 +1552,37 @@ var Swiper=function(){"use strict";function e(e=""){return e.trim().split(" ").f
   });
   update();
 
+  // Software rendering (no GPU compositing, as in Chrome on many Linux desktops): every frame is drawn by the CPU,
+  // so cards change without the neighbour fade and the swipe is a little quicker, which keeps it at 60 fps.
+  // ?lite=1 / ?lite=0 forces it on or off.
+  function softwareRendering() {
+    const q = new URLSearchParams(location.search).get('lite');
+    if (q != null) return q !== '0';
+    try {
+      const g = document.createElement('canvas').getContext('webgl');
+      if (!g) return true;
+      const e = g.getExtension('WEBGL_debug_renderer_info');
+      const r = String(e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER));
+      const lose = g.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(r);
+    } catch (e) { return false; }
+  }
+  (window.requestIdleCallback || setTimeout)(() => {
+    if (!softwareRendering()) return;
+    document.documentElement.classList.add('is-lite');
+    sw.params.speed = RM ? 0 : 300;
+  });
+
+  let settle = 0;
   new IntersectionObserver(es => {
     for (const e of es) {
       const on = e.isIntersecting && e.intersectionRatio >= 0.6;
       if (on === journeyIn) continue;
       journeyIn = on;
-      if (on) { update(); activate(sw.activeIndex); } else stopActive();
+      // wait for the scroll into the journey to settle before the card starts animating (smoother on phones)
+      clearTimeout(settle);
+      if (on) { update(); settle = setTimeout(() => { if (journeyIn) activate(sw.activeIndex); }, RM ? 0 : 160); } else stopActive();
     }
   }, { threshold: [0, 0.6, 1] }).observe(journey);
   if (/^#\d+$/.test(location.hash)) journey.scrollIntoView();
@@ -1563,12 +1599,11 @@ var Swiper=function(){"use strict";function e(e=""){return e.trim().split(" ").f
   if (!RM) {
     M.animate(heroBits, { opacity: [0, 1], y: [18, 0] }, { duration: 0.6, delay: M.stagger(0.08), ease: [0.2, 0, 0, 1] });
     M.animate(shapes, { scale: [0.6, 1], opacity: [0, 1] }, { type: 'spring', bounce: 0.3, duration: 1.2, delay: M.stagger(0.12) });
-    [[1, 46], [-1, 64], [1, 30]].forEach(([dir, secs], i) => M.animate(shapes[i].firstChild, { rotate: [0, dir * 360] }, { duration: secs, repeat: Infinity, ease: 'linear' }));
-    M.animate(cueBtn.querySelector('.ic'), { y: [0, 5, 0] }, { duration: 1.4, repeat: Infinity, ease: 'easeInOut' });
   }
   let heroOn = true, lifted = 0;
   new IntersectionObserver(es => es.forEach(e => {
     heroOn = e.isIntersecting && e.intersectionRatio > 0.5;
+    hero.classList.toggle('is-off', !e.isIntersecting);
     if (heroOn) tapeSvg.start(); else tapeSvg.stop();
   }), { threshold: [0, 0.5, 1] }).observe(hero);
   if (!RM) {
